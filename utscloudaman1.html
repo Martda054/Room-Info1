@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RI - Room Info</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Feather Icons -->
+  <script src="https://unpkg.com/feather-icons"></script>
+
+  <style>
+    :root{
+      --primary:#1C4E80;
+      --navy:#0D1B2A;
+      --accent:#4BA3C3;
+      --bg:#FFFFFF;
+      --muted:#F2F4F7;
+      --card-radius:10px;
+      --text: #102030;
+    }
+    [data-theme="dark"]{
+      --bg: #0D1B2A;
+      --muted: #071423;
+      --text: #E8F1F8;
+    }
+
+    body{
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--muted), var(--bg));
+      color:var(--text);
+      min-height:100vh;
+    }
+    h1,h2,h3,h4{font-family: "Poppins", sans-serif;}
+    .app-header{
+      backdrop-filter: blur(6px);
+      background: rgba(255,255,255,0.6);
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+    [data-theme="dark"] .app-header{
+      background: rgba(8,14,22,0.6);
+      border-bottom-color: rgba(255,255,255,0.03);
+    }
+    .card-custom{
+      border-radius: var(--card-radius);
+      box-shadow: 0 6px 18px rgba(16,32,48,0.06);
+    }
+    [data-theme="dark"] .card-custom{ box-shadow: 0 6px 18px rgba(0,0,0,0.6); }
+
+    .logo-circle{
+      width:84px;height:84px;border-radius:18px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:22px;
+      box-shadow: 0 6px 18px rgba(28,78,128,0.18);
+    }
+
+    .feature-btn{
+      border-radius:10px;
+      transition:transform .12s ease, box-shadow .12s;
+    }
+    .feature-btn:active{ transform: translateY(1px); }
+
+    /* Floating WA */
+    .wa-fab{
+      position:fixed;right:18px;bottom:18px;z-index:1200;
+      width:60px;height:60px;border-radius:999px;background:#25D366;display:flex;align-items:center;justify-content:center;
+      box-shadow:0 10px 30px rgba(37,211,102,0.25);cursor:pointer;
+    }
+    .wa-fab i{color:white;font-size:26px}
+
+    /* Calendar basic grid */
+    .calendar-grid{ display:grid; grid-template-columns: repeat(7,1fr); gap:6px;}
+    .cal-day{
+      min-height:80px;padding:8px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.9)); border:1px solid #eee;
+    }
+    [data-theme="dark"] .cal-day{ background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.03); }
+
+    .small-muted{ font-size:0.85rem; color: #65738A; }
+    [data-theme="dark"] .small-muted{ color: #9AB0C7; }
+
+    .like-btn.liked{ color: var(--primary); font-weight:700; }
+    .badge-accent{ background: var(--accent); color: white; font-weight:600; }
+
+    footer{ background: linear-gradient(90deg,var(--navy), rgba(12,18,30,0.8)); color: #fff; padding:28px 0; margin-top:32px;}
+    footer a{ color: #D8EDFB; text-decoration:none; }
+    .muted-light{ color: rgba(255,255,255,0.75); font-size:0.95rem; }
+
+    /* responsive tweaks */
+    @media (max-width:767px){
+      .logo-circle{ width:68px;height:68px;font-size:18px;border-radius:12px; }
+    }
+
+  </style>
+</head>
+<body data-theme="light">
+
+  <!-- Header -->
+  <nav class="navbar app-header sticky-top px-3 py-2">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center">
+        <div class="me-3">
+          <img src="Asset/batik abstrak biru navy.jpeg" class="mb-3" width="150">
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:1.05rem;color:var(--primary)">Room Info</div>
+          <div class="small-muted">Wadah Informasi Mahasiswa Universitas Sugeng Hartono</div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <div class="d-none d-md-flex align-items-center me-2">
+          <button class="btn btn-sm btn-outline-secondary me-1 feature-btn" data-feature="hotnews">Hot News</button>
+          <button class="btn btn-sm btn-outline-secondary me-1 feature-btn" data-feature="beasiswa">Beasiswa</button>
+          <button class="btn btn-sm btn-outline-secondary me-1 feature-btn" data-feature="prestasi">Prestasi</button>
+          <button class="btn btn-sm btn-outline-secondary me-1 feature-btn" data-feature="kalender">Kalender</button>
+          <button class="btn btn-sm btn-outline-secondary me-1 feature-btn" data-feature="profile">Profile</button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <div class="d-flex align-items-center">
+          <button id="themeToggle" class="btn btn-sm btn-outline-primary" title="Toggle Dark / Light">
+            <i data-feather="moon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main container -->
+  <main class="container my-4">
+    <div class="row g-3">
+      <!-- Left column: main display -->
+      <div class="col-12 col-lg-8">
+        <section id="homeSection" class="mb-3">
+          <div class="card card-custom p-3">
+            <div class="d-flex gap-3 align-items-center">
+              <div class="logo-circle" id="profileLogo">MA</div>
+              <div>
+                <div style="font-size:1.15rem;font-weight:700" id="helloText">Hallo, Martda Angela Bisnis Digital (062302054)</div>
+                <div class="small-muted" id="profileMeta">Mahasiswa Universitas Sugeng Hartono — Angkatan 2023</div>
+              </div>
+              <div class="ms-auto">
+                <button class="btn btn-sm btn-outline-secondary" id="editProfileBtn"><i data-feather="edit"></i> Edit</button>
+              </div>
+            </div>
+
+            <hr class="my-3">
+
+            <div class="row g-3">
+              <div class="col-12">
+                <h5 class="mb-2">Breaking News</h5>
+                <div id="breakingNewsCarousel" class="carousel slide" data-bs-ride="carousel">
+                  <div class="carousel-inner" id="breakingInner"></div>
+                  <button class="carousel-control-prev" type="button" data-bs-target="#breakingNewsCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                  </button>
+                  <button class="carousel-control-next" type="button" data-bs-target="#breakingNewsCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="d-flex gap-2 flex-wrap">
+                  <button class="btn btn-primary feature-btn" data-feature="hotnews"><i data-feather="zap" class="me-1"></i> Lihat Semua Hot News</button>
+                  <button class="btn btn-outline-primary feature-btn" data-feature="beasiswa"><i data-feather="award" class="me-1"></i> Lihat Beasiswa</button>
+                  <button class="btn btn-outline-primary feature-btn" data-feature="kalender"><i data-feather="calendar" class="me-1"></i> Kalender Akademik</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Feature container (dynamic) -->
+        <section id="featureContainer"></section>
+
+      </div>
+
+      <!-- Right column: side widgets -->
+      <div class="col-12 col-lg-4">
+        <!-- Quick Navigation -->
+        <div class="card card-custom p-3 mb-3">
+          <h6>Menu Cepat</h6>
+          <div class="list-group list-group-flush">
+            <a href="#" class="list-group-item list-group-item-action" data-feature="beasiswa">Beasiswa Kampus</a>
+            <a href="#" class="list-group-item list-group-item-action" data-feature="hotnews">Hot News Kampus</a>
+            <a href="#" class="list-group-item list-group-item-action" data-feature="prestasi">Mahasiswa Berprestasi</a>
+            <a href="#" class="list-group-item list-group-item-action" data-feature="kalender">Kalender Kampus</a>
+            <a href="#" class="list-group-item list-group-item-action" data-feature="profile">Profil Mahasiswa</a>
+          </div>
+        </div>
+
+        <!-- Upcoming Events -->
+        <div class="card card-custom p-3 mb-3" id="upcomingCard">
+          <h6>Upcoming / Pengingat</h6>
+          <div id="upcomingList" class="small-muted">Belum ada pengingat. Pilih "Ingatkan Deadline" pada halaman Beasiswa atau tambahkan acara di kalender.</div>
+        </div>
+
+        <!-- Contact / Info -->
+        <div class="card card-custom p-3">
+          <h6>Contact</h6>
+          <div class="small-muted mb-2">Hubungi kami untuk bantuan & kolaborasi</div>
+          <div><strong>Email:</strong> info@sugenghartono.ac.id</div>
+          <div><strong>Instagram:</strong> @ush.sugenghartono</div>
+          <div><strong>WhatsApp:</strong> +62 8xxx-xxxx-xxx</div>
+          <div class="small-muted mt-2">Alamat: Jln. Ir. Soekarno, Solo Baru, Sukoharjo, Jawa Tengah, Indonesia</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating WhatsApp -->
+  <a id="waFab" class="wa-fab shadow" href="#" target="_blank" title="Chat WhatsApp Center">
+    <i data-feather="phone"></i>
+  </a>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="row gy-3">
+        <div class="col-md-6">
+          <h4>ROOM INFO – Wadah Informasi Mahasiswa Indonesia</h4>
+          <p class="muted-light">Room Info adalah platform terpadu yang menyediakan informasi beasiswa, berita kampus terkini, prestasi mahasiswa, kalender kegiatan kampus, serta profil akademik. Kami hadir untuk membantu mahasiswa Universitas Sugeng Hartono tetap terhubung, terinformasi, dan berkembang bersama.</p>
+          <p class="muted-light">© 2025 Room Info. All Rights Reserved. Satu platform untuk seluruh mahasiswa Indonesia — dari kampus untuk masa depan.</p>
+        </div>
+        <div class="col-md-3">
+          <h6>Navigasi Cepat</h6>
+          <ul class="list-unstyled">
+            <li><a href="#" data-feature="beasiswa">Beasiswa Kampus</a></li>
+            <li><a href="#" data-feature="hotnews">Hot News Kampus</a></li>
+            <li><a href="#" data-feature="prestasi">Mahasiswa Berprestasi</a></li>
+            <li><a href="#" data-feature="kalender">Kalender Kampus</a></li>
+            <li><a href="#" data-feature="profile">Profil Mahasiswa</a></li>
+          </ul>
+        </div>
+        <div class="col-md-3">
+          <h6>Hubungi Kami</h6>
+          <div class="muted-light">Email: info@sugenghartono.ac.id</div>
+          <div class="muted-light">Instagram: @ush.sugenghartono</div>
+          <div class="muted-light">WhatsApp Center: +62 8xxx-xxxx-xxx</div>
+          <div class="muted-light mt-2">Alamat: Jln. Ir. Soekarno, Solo Baru, Sukoharjo, Jawa Tengah, Indonesia</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modals -->
+  <!-- Profile Edit Modal -->
+  <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="profileForm" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Profil</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2">
+            <label class="form-label">Nama</label>
+            <input name="name" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Program / Jurusan</label>
+            <input name="major" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">NIM</label>
+            <input name="nim" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Angkatan</label>
+            <input name="year" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Bio Singkat</label>
+            <textarea name="bio" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Simpan</button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- News / Beasiswa / Prestasi Detail Modal -->
+  <div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 id="detailTitle" class="modal-title">Detail</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="detailBody"></div>
+        <div class="modal-footer">
+          <button id="detailLikeBtn" class="btn btn-outline-primary"><i data-feather="heart"></i> Like</button>
+          <button id="detailShareBtn" class="btn btn-outline-secondary"><i data-feather="share-2"></i> Share</button>
+          <button id="detailCommentBtn" class="btn btn-outline-success" data-bs-toggle="collapse" data-bs-target="#commentArea"><i data-feather="message-square"></i> Komentar</button>
+          <button id="detailDeadlineBtn" class="btn btn-primary">Ingatkan Deadline</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+        </div>
+
+        <div class="collapse" id="commentArea">
+          <div class="p-3 border-top">
+            <h6>Tulis Komentar</h6>
+            <div class="mb-2">
+              <input id="commentName" class="form-control" placeholder="Nama (atau anon)" />
+            </div>
+            <div class="mb-2">
+              <textarea id="commentText" class="form-control" rows="3" placeholder="Komentar..."></textarea>
+            </div>
+            <div class="text-end">
+              <button id="sendCommentBtn" class="btn btn-primary">Kirim</button>
+            </div>
+            <hr/>
+            <div id="commentList"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- JS: Bootstrap -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Main JS -->
+  <script>
+    // ---------- INITIAL DATA ----------
+    const DEFAULT_PROFILE = {
+      name: "Martda Angela",
+      major: "Bisnis Digital",
+      nim: "062302054",
+      year: "2023",
+      bio: "Mahasiswa aktif Universitas Sugeng Hartono.",
+    };
+
+    const SAMPLE_NEWS = [
+      {
+        id: "n1",
+        title: "Pengumuman Kebijakan Akademik Baru 2025",
+        excerpt: "Rektor mengeluarkan kebijakan baru terkait kurikulum dan penilaian...",
+        image: "https://picsum.photos/seed/news1/900/400",
+        content: "<p>Universitas Sugeng Hartono mengumumkan kebijakan akademik baru yang meliputi penyesuaian kurikulum, aturan SKS minimal, dan mekanisme penilaian berbasis kompetensi. Perubahan ini bertujuan meningkatkan kesiapan lulusan menghadapi kebutuhan industri.</p><p>Detail kebijakan melibatkan penyesuaian mata kuliah inti dan pilihan, penambahan program magang wajib, serta penguatan asesmen berbasis portofolio.</p>",
+        category: "Kampus",
+        likes: 12,
+      },
+      {
+        id: "n2",
+        title: "UKM TechFest: Kompetisi Start-up Mahasiswa",
+        excerpt: "UKM Teknologi menggelar lomba startup untuk mahasiswa se-Universitas...",
+        image: "https://picsum.photos/seed/news2/900/400",
+        content: "<p>Acara ini menampilkan lebih dari 50 tim startup mahasiswa, workshop, dan mentoring dari pelaku industri. Pemenang akan mendapatkan hadiah dan kesempatan inkubasi.</p><p>Jadwal pendaftaran: 1-15 Desember 2025.</p>",
+        category: "UKM",
+        likes: 34,
+      },
+      {
+        id: "n3",
+        title: "Mahasiswa FKM Raih Juara Nasional Debat Kesehatan",
+        excerpt: "Tim debat dari FKM berhasil mengalahkan universitas terkemuka...",
+        image: "https://picsum.photos/seed/news3/900/400",
+        content: "<p>Prestasi membanggakan: tim debat Fakultas Kesehatan Masyarakat berhasil meraih juara 1 pada kejuaraan debat tingkat nasional, membahas isu kebijakan kesehatan publik.</p><p>Atletik intelektual ini menunjukkan kualitas mahasiswa di bidang argumentasi dan riset cepat.</p>",
+        category: "Prestasi",
+        likes: 19,
+      }
+    ];
+
+    const SAMPLE_SCHOLARSHIPS = [
+      {
+        id: "b1",
+        type: "Kampus",
+        title: "Beasiswa Prestasi Akademik USH 2025",
+        description: "Beasiswa ini ditujukan untuk mahasiswa berprestasi IPK >= 3.7. Menutup biaya UKT sebagian hingga penuh.",
+        requirements: ["IPK >= 3.7", "Transkrip nilai", "Surat rekomendasi dosen", "Essay 500 kata"],
+        documents: ["Transkrip terbaru", "KTP", "Surat rekomendasi"],
+        benefits: ["Pembebasan UKT 50-100%", "Pelatihan karir"],
+        timeline: { open: "2025-11-01", close: "2025-12-15" },
+        link: "https://example.com/daftar-beasiswa-kampus",
+      },
+      {
+        id: "b2",
+        type: "Pemerintah",
+        title: "Beasiswa Pemerintah (LPDP Inspirasi)",
+        description: "Beasiswa untuk studi lanjut/pendanaan penelitian bagi mahasiswa berprestasi.",
+        requirements: ["Proposal penelitian", "Rekomendasi institusi", "CV"],
+        documents: ["Proposal", "Surat rekomendasi", "KTP"],
+        benefits: ["Dana penelitian", "Beasiswa kuliah S2"],
+        timeline: { open: "2025-12-01", close: "2026-01-20" },
+        link: "https://lpdp.kemenkeu.go.id",
+      },
+      {
+        id: "b3",
+        type: "Lembaga Eksternal",
+        title: "Beasiswa Yayasan XYZ untuk Mahasiswa Kreatif",
+        description: "Diberikan untuk mahasiswa yang aktif di kegiatan seni dan inovasi.",
+        requirements: ["Portofolio", "Sertifikat kegiatan", "Essay kreatif"],
+        documents: ["Portofolio", "KTP"],
+        benefits: ["Dana kegiatan", "Beasiswa pendukung"],
+        timeline: { open: "2025-10-10", close: "2025-11-30" },
+        link: "https://yayasanxyz.org/beasiswa",
+      }
+    ];
+
+    const SAMPLE_AWARDS = [
+      {
+        id: "p1",
+        name: "Rian Santoso",
+        nim: "052201001",
+        major: "Teknik Informatika",
+        semester: "6",
+        title: "Juara I Lomba Robotik Nasional 2025",
+        description: "Tim Rian merancang robot otomatis untuk tugas pencarian dan penyelamatan.",
+        evidence: ["https://picsum.photos/seed/cert1/600/400"],
+        photos: ["Asset/"],
+      },
+      {
+        id: "p2",
+        name: "Siti Nurhaliza",
+        nim: "062302201",
+        major: "Manajemen",
+        semester: "4",
+        title: "Pemenang Start-up Pitch Competition",
+        description: "Siti memimpin tim start-up yang menyediakan solusi resourcing UMKM.",
+        evidence: ["https://picsum.photos/seed/cert2/600/400"],
+        photos: ["https://picsum.photos/seed/event2/900/600"],
+      }
+    ];
+
+    // ---------- UTIL ----------
+    const $ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+    // Feather icons init
+    document.addEventListener("DOMContentLoaded", ()=> feather.replace());
+
+    // Local storage keys
+    const LS = {
+      theme: "ri_theme",
+      profile: "ri_profile",
+      news: "ri_news",
+      scholarships: "ri_scholarships",
+      awards: "ri_awards",
+      likes: "ri_likes",
+      comments: "ri_comments",
+      calendar: "ri_calendar",
+    };
+
+    // Load or init data
+    function loadData(){
+      const profile = JSON.parse(localStorage.getItem(LS.profile) || "null") || DEFAULT_PROFILE;
+      const news = JSON.parse(localStorage.getItem(LS.news) || "null") || SAMPLE_NEWS;
+      const scholarships = JSON.parse(localStorage.getItem(LS.scholarships) || "null") || SAMPLE_SCHOLARSHIPS;
+      const awards = JSON.parse(localStorage.getItem(LS.awards) || "null") || SAMPLE_AWARDS;
+      const likes = JSON.parse(localStorage.getItem(LS.likes) || "{}");
+      const comments = JSON.parse(localStorage.getItem(LS.comments) || "{}");
+      const calendar = JSON.parse(localStorage.getItem(LS.calendar) || "[]");
+      return { profile, news, scholarships, awards, likes, comments, calendar };
+    }
+
+    let state = loadData();
+
+    // ---------- THEME ----------
+    function applyTheme(theme){
+      document.body.setAttribute("data-theme", theme);
+      localStorage.setItem(LS.theme, theme);
+      // update toggle icon
+      const icon = $("#themeToggle i");
+      if(icon){
+        icon.setAttribute("data-feather", theme==="dark" ? "sun" : "moon");
+        feather.replace();
+      }
+    }
+    // init theme
+    (function initTheme(){
+      const t = localStorage.getItem(LS.theme) || "light";
+      applyTheme(t);
+    })();
+
+    $("#themeToggle").addEventListener("click", ()=>{
+      const current = document.body.getAttribute("data-theme") || "light";
+      applyTheme(current === "light" ? "dark" : "light");
+    });
+
+    // ---------- PROFILE ----------
+    const profileModal = new bootstrap.Modal($("#profileModal"));
+    $("#editProfileBtn").addEventListener("click", ()=> {
+      // populate form
+      const p = state.profile;
+      const f = $("#profileForm");
+      f.name.value = p.name;
+      f.major.value = p.major;
+      f.nim.value = p.nim;
+      f.year.value = p.year;
+      f.bio.value = p.bio;
+      profileModal.show();
+    });
+
+    $("#profileForm").addEventListener("submit", (e)=>{
+      e.preventDefault();
+      const data = {
+        name: e.target.name.value.trim(),
+        major: e.target.major.value.trim(),
+        nim: e.target.nim.value.trim(),
+        year: e.target.year.value.trim(),
+        bio: e.target.bio.value.trim(),
+      };
+      state.profile = data;
+      localStorage.setItem(LS.profile, JSON.stringify(data));
+      profileModal.hide();
+      renderProfile();
+    });
+
+    function renderProfile(){
+      const p = state.profile;
+      const initials = p.name.split(" ").map(s=>s[0]).slice(0,2).join("").toUpperCase();
+      $("#profileLogo").textContent = initials;
+      $("#helloText").textContent = `Hallo, ${p.name} ${p.major} (${p.nim})`;
+      $("#profileMeta").textContent = `Mahasiswa Universitas Sugeng Hartono — Angkatan ${p.year}`;
+    }
+
+    // ---------- BREAKING NEWS CAROUSEL ----------
+    function renderBreaking(){
+      const inner = $("#breakingInner");
+      inner.innerHTML = "";
+      const top3 = state.news.slice(0,3);
+      top3.forEach((n,i)=>{
+        const active = i===0 ? "active" : "";
+        const item = document.createElement("div");
+        item.className = `carousel-item ${active}`;
+        item.innerHTML = `
+          <div class="row g-0">
+            <div class="col-md-5">
+              <img src="${n.image}" class="img-fluid rounded-start" alt="${n.title}">
+            </div>
+            <div class="col-md-7">
+              <div class="p-3">
+                <h5>${n.title}</h5>
+                <p class="small-muted">${n.excerpt}</p>
+                <div class="mt-2">
+                  <button class="btn btn-sm btn-primary view-news" data-id="${n.id}">Baca Selengkapnya</button>
+                  <span class="ms-2 small-muted">${n.likes} likes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        inner.appendChild(item);
+      });
+    }
+
+    // ---------- FEATURE NAVIGATION ----------
+    function showFeature(name){
+      const container = $("#featureContainer");
+      if(name === "hotnews"){
+        container.innerHTML = renderHotNews();
+        attachHotNewsListeners();
+      } else if(name === "beasiswa"){
+        container.innerHTML = renderBeasiswa();
+        attachBeasiswaListeners();
+      } else if(name === "prestasi"){
+        container.innerHTML = renderPrestasi();
+        attachPrestasiListeners();
+      } else if(name === "kalender"){
+        container.innerHTML = renderKalender();
+        attachKalenderListeners();
+      } else if(name === "profile"){
+        container.innerHTML = renderProfilePage();
+        attachProfilePageListeners();
+      } else {
+        container.innerHTML = "";
+      }
+      feather.replace();
+    }
+
+    // Header quick links
+    $$(".feature-btn").forEach(btn=>{
+      btn.addEventListener("click", (e)=>{
+        const f = btn.dataset.feature;
+        showFeature(f);
+        window.scrollTo({top: 200, behavior: "smooth"});
+      });
+    });
+    $$('.list-group a[data-feature]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        e.preventDefault();
+        showFeature(a.dataset.feature);
+        window.scrollTo({top:200, behavior:'smooth'});
+      });
+    });
+
+    // ---------- HOT NEWS ----------
+    function renderHotNews(){
+      let html = `<div class="card card-custom p-3">
+        <h5>Hot News</h5>
+        <div class="mt-3">
+          <div class="list-group">`;
+      state.news.forEach(n=>{
+        html += `<div class="list-group-item d-flex gap-3 align-items-start">
+          <img src="${n.image}" alt="" style="width:92px;height:64px;object-fit:cover;border-radius:8px;">
+          <div class="flex-grow-1">
+            <div style="font-weight:700">${n.title}</div>
+            <div class="small-muted">${n.excerpt}</div>
+            <div class="mt-2">
+              <button class="btn btn-sm btn-outline-primary view-news" data-id="${n.id}">Baca</button>
+              <button class="btn btn-sm btn-outline-success ms-1 like-btn" data-id="${n.id}"><i data-feather="heart"></i> <span class="like-count">${n.likes}</span></button>
+              <button class="btn btn-sm btn-outline-secondary ms-1 share-btn" data-id="${n.id}"><i data-feather="share-2"></i> Share</button>
+            </div>
+          </div>
+        </div>`;
+      });
+      html += `</div></div></div>`;
+      return html;
+    }
+
+    function attachHotNewsListeners(){
+      $$(".view-news").forEach(b=>{
+        b.addEventListener("click", ()=> openDetail("news", b.dataset.id));
+      });
+      $$(".like-btn").forEach(btn=>{
+        btn.addEventListener("click", (e)=>{
+          const id = btn.dataset.id;
+          toggleLike(id, "news");
+          // update UI count
+          const item = state.news.find(n=>n.id===id);
+          btn.querySelector(".like-count").textContent = item.likes;
+        });
+      });
+      $$(".share-btn").forEach(btn=>{
+        btn.addEventListener("click", ()=> {
+          const id = btn.dataset.id;
+          shareItem("news", id);
+        });
+      });
+    }
+
+    // ---------- BEASISWA ----------
+    function renderBeasiswa(){
+      let html = `<div class="card card-custom p-3">
+        <h5>Beasiswa</h5>
+        <p class="small-muted">Pilih kategori beasiswa untuk melihat detail, syarat, dokumen, benefit, timeline, dan tautan pendaftaran. Gunakan tombol <strong>Ingatkan Deadline</strong> untuk menambahkan ke kalender & pengingat.</p>
+        <div class="mt-3">
+          <div class="btn-group w-100 mb-3" role="group">
+            <button class="btn btn-outline-primary filter-bs active" data-type="all">Semua</button>
+            <button class="btn btn-outline-primary filter-bs" data-type="Kampus">Kampus</button>
+            <button class="btn btn-outline-primary filter-bs" data-type="Pemerintah">Pemerintah</button>
+            <button class="btn btn-outline-primary filter-bs" data-type="Lembaga Eksternal">Lembaga Eksternal</button>
+          </div>
+
+          <div id="beasiswaList" class="list-group">`;
+      state.scholarships.forEach(b=>{
+        html += `<div class="list-group-item">
+          <div class="d-flex">
+            <div class="me-3">
+              <div class="badge badge-accent p-2">${b.type}</div>
+            </div>
+            <div class="flex-grow-1">
+              <div style="font-weight:700">${b.title}</div>
+              <div class="small-muted">${b.description}</div>
+              <div class="mt-2">
+                <button class="btn btn-sm btn-primary view-beasiswa" data-id="${b.id}">Lihat Detail</button>
+                <a class="btn btn-sm btn-outline-secondary ms-1" href="${b.link}" target="_blank">Daftar</a>
+              </div>
+            </div>
+            <div class="text-end small-muted" style="min-width:140px;">
+              <div>Open: <strong>${b.timeline.open}</strong></div>
+              <div>Close: <strong>${b.timeline.close}</strong></div>
+            </div>
+          </div>
+        </div>`;
+      });
+      html += `</div></div></div>`;
+      return html;
+    }
+
+    function attachBeasiswaListeners(){
+      $$(".filter-bs").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          $$(".filter-bs").forEach(x=>x.classList.remove("active"));
+          btn.classList.add("active");
+          const type = btn.dataset.type;
+          const list = $("#beasiswaList");
+          list.innerHTML = "";
+          state.scholarships.filter(b=> type==="all" ? true : b.type===type).forEach(b=>{
+            const el = document.createElement("div");
+            el.className = "list-group-item";
+            el.innerHTML = `
+              <div class="d-flex">
+                <div class="me-3">
+                  <div class="badge badge-accent p-2">${b.type}</div>
+                </div>
+                <div class="flex-grow-1">
+                  <div style="font-weight:700">${b.title}</div>
+                  <div class="small-muted">${b.description}</div>
+                  <div class="mt-2">
+                    <button class="btn btn-sm btn-primary view-beasiswa" data-id="${b.id}">Lihat Detail</button>
+                    <a class="btn btn-sm btn-outline-secondary ms-1" href="${b.link}" target="_blank">Daftar</a>
+                  </div>
+                </div>
+                <div class="text-end small-muted" style="min-width:140px;">
+                  <div>Open: <strong>${b.timeline.open}</strong></div>
+                  <div>Close: <strong>${b.timeline.close}</strong></div>
+                </div>
+              </div>
+            `;
+            list.appendChild(el);
+          });
+          attachBeasiswaListeners(); // reattach
+        });
+      });
+
+      $$(".view-beasiswa").forEach(b=>{
+        b.addEventListener("click", ()=> openDetail("beasiswa", b.dataset.id));
+      });
+    }
+
+    // ---------- PRESTASI ----------
+    function renderPrestasi(){
+      let html = `<div class="card card-custom p-3">
+        <h5>Mahasiswa Berprestasi</h5>
+        <p class="small-muted">Daftar mahasiswa berprestasi tiap semester. Klik untuk melihat profil lengkap, bukti sertifikat, dan foto kegiatan.</p>
+        <div class="mt-3">`;
+      state.awards.forEach(a=>{
+        html += `<div class="d-flex align-items-start mb-3">
+          <img src="${a.photos[0]}" style="width:84px;height:64px;object-fit:cover;border-radius:8px;margin-right:12px;">
+          <div class="flex-grow-1">
+            <div style="font-weight:700">${a.name} — ${a.title}</div>
+            <div class="small-muted">${a.major} • Semester ${a.semester}</div>
+            <div class="mt-2">
+              <button class="btn btn-sm btn-primary view-prestasi" data-id="${a.id}">Lihat Profil</button>
+              <button class="btn btn-sm btn-outline-secondary ms-1 share-prestasi" data-id="${a.id}">Share</button>
+            </div>
+          </div>
+        </div>`;
+      });
+      html += `</div></div>`;
+      return html;
+    }
+
+    function attachPrestasiListeners(){
+      $$(".view-prestasi").forEach(b=>{
+        b.addEventListener("click", ()=> openDetail("prestasi", b.dataset.id));
+      });
+      $$(".share-prestasi").forEach(b=>{
+        b.addEventListener("click", ()=> shareItem("prestasi", b.dataset.id));
+      });
+    }
+
+    // ---------- KALENDER ----------
+    function renderKalender(){
+      // Show a simple month calendar and list of events from state.calendar
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = today.getMonth(); // 0-index
+      const first = new Date(year, month, 1);
+      const startDay = first.getDay(); // 0 sun .. 6 sat
+      const daysInMonth = new Date(year, month+1, 0).getDate();
+
+      let html = `<div class="card card-custom p-3">
+        <div class="d-flex align-items-center">
+          <h5 class="me-auto">Kalender Akademik — ${first.toLocaleString('id-ID',{month:'long'})} ${year}</h5>
+          <div>
+            <button class="btn btn-sm btn-outline-primary me-1" id="prevMonth"><i data-feather="chevron-left"></i></button>
+            <button class="btn btn-sm btn-outline-primary" id="nextMonth"><i data-feather="chevron-right"></i></button>
+          </div>
+        </div>
+        <p class="small-muted mb-2">Klik tanggal untuk melihat ringkasan kegiatan atau menambah acara.</p>
+
+        <div class="calendar-grid mb-3">
+          <div class="small-muted text-center">Ming</div>
+          <div class="small-muted text-center">Sen</div>
+          <div class="small-muted text-center">Sel</div>
+          <div class="small-muted text-center">Rab</div>
+          <div class="small-muted text-center">Kam</div>
+          <div class="small-muted text-center">Jum</div>
+          <div class="small-muted text-center">Sab</div>`;
+
+      // blanks
+      for(let i=0;i<startDay;i++){
+        html += `<div></div>`;
+      }
+      for(let d=1; d<=daysInMonth; d++){
+        const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const events = state.calendar.filter(ev=> ev.date === dateStr);
+        html += `<div class="cal-day" data-date="${dateStr}">
+          <div style="font-weight:700">${d}</div>
+          <div class="small-muted mt-1">${events.length} kegiatan</div>
+          ${events.slice(0,2).map(ev=>`<div class="mt-2 badge bg-light text-truncate" style="width:100%">${ev.title}</div>`).join('')}
+        </div>`;
+      }
+
+      html += `</div>`;
+
+      // Events list
+      html += `<div>
+        <h6>Daftar Acara & Pengumuman</h6>
+        <div id="eventList">`;
+      const eventsSorted = [...state.calendar].sort((a,b)=> a.date.localeCompare(b.date));
+      if(eventsSorted.length===0) html += `<div class="small-muted">Belum ada acara di kalender.</div>`;
+      eventsSorted.forEach(ev=>{
+        html += `<div class="d-flex align-items-start border rounded p-2 mb-2">
+          <div style="width:110px">
+            <div style="font-weight:700">${ev.date}</div>
+            <div class="small-muted">${ev.time || ''}</div>
+          </div>
+          <div class="flex-grow-1">
+            <div style="font-weight:700">${ev.title}</div>
+            <div class="small-muted">${ev.summary}</div>
+          </div>
+          <div>
+            <button class="btn btn-sm btn-outline-secondary ms-2 view-event" data-id="${ev.id}">Detail</button>
+          </div>
+        </div>`;
+      });
+      html += `</div></div></div>`;
+      return html;
+    }
+
+    function attachKalenderListeners(){
+      $$(".cal-day").forEach(el=>{
+        el.addEventListener("click", ()=>{
+          const date = el.dataset.date;
+          const events = state.calendar.filter(ev=>ev.date === date);
+          // show modal with events on that date and option to add
+          let body = `<h6>Acara pada ${date}</h6>`;
+          if(events.length===0) body += `<p class="small-muted">Tidak ada acara. Tambahkan acara baru:</p>`;
+          events.forEach(ev=>{
+            body += `<div class="mb-2 p-2 border rounded">
+              <div style="font-weight:700">${ev.title}</div>
+              <div class="small-muted">${ev.summary}</div>
+              <div class="mt-2"><a href="#" class="btn btn-sm btn-outline-primary view-event" data-id="${ev.id}">Lihat Detail</a></div>
+            </div>`;
+          });
+          body += `<hr/><div><h6>Tambah Acara</h6>
+            <div class="mb-2"><input id="newEventTitle" placeholder="Judul acara" class="form-control"></div>
+            <div class="mb-2"><input id="newEventTime" placeholder="Waktu (mis: 10:00)" class="form-control"></div>
+            <div class="mb-2"><textarea id="newEventSummary" placeholder="Ringkasan" class="form-control" rows="2"></textarea></div>
+            <div class="text-end"><button id="saveNewEvent" class="btn btn-primary">Simpan</button></div>
+          </div>`;
+          $("#detailTitle").textContent = `Kalender — ${date}`;
+          $("#detailBody").innerHTML = body;
+          const dm = new bootstrap.Modal($("#detailModal"));
+          dm.show();
+
+          // attach save
+          $("#saveNewEvent").addEventListener("click", ()=>{
+            const title = $("#newEventTitle").value.trim();
+            const time = $("#newEventTime").value.trim();
+            const summary = $("#newEventSummary").value.trim();
+            if(!title){ alert("Masukkan judul acara."); return; }
+            const ev = { id: "ev"+Date.now(), date: date, time, title, summary };
+            state.calendar.push(ev);
+            localStorage.setItem(LS.calendar, JSON.stringify(state.calendar));
+            dm.hide();
+            // re-render calendar and upcoming
+            showFeature("kalender");
+            renderUpcoming();
+          });
+
+          // view event detail links
+          $$(".view-event").forEach(b=>{
+            b.addEventListener("click", ()=>{
+              const id = b.dataset.id;
+              openEventDetail(id);
+            });
+          });
+        });
+      });
+
+      // prev/next month simple handlers (re-render uses current date; for simplicity, next/prev will navigate using a simple offset cookie)
+      $("#prevMonth")?.addEventListener("click", ()=> alert("Navigasi bulan (fitur demo): gunakan kalender untuk melihat & menambah acara. Implementasi full month navigation dapat ditambahkan."));
+      $("#nextMonth")?.addEventListener("click", ()=> alert("Navigasi bulan (fitur demo): gunakan kalender untuk melihat & menambah acara. Implementasi full month navigation dapat ditambahkan."));
+
+      $$(".view-event").forEach(b=>{
+        b.addEventListener("click", ()=> openEventDetail(b.dataset.id));
+      });
+    }
+
+    function openEventDetail(id){
+      const ev = state.calendar.find(x=>x.id===id);
+      if(!ev) return alert("Event tidak ditemukan.");
+      $("#detailTitle").textContent = ev.title;
+      $("#detailBody").innerHTML = `<div><strong>${ev.date} ${ev.time || ''}</strong><p class="small-muted">${ev.summary}</p></div>`;
+      const dm = new bootstrap.Modal($("#detailModal"));
+      dm.show();
+    }
+
+    // ---------- PROFILE PAGE ----------
+    function renderProfilePage(){
+      const p = state.profile;
+      let html = `<div class="card card-custom p-3">
+        <div class="d-flex align-items-center">
+          <div class="logo-circle me-3">${p.name.split(" ").map(s=>s[0]).slice(0,2).join("").toUpperCase()}</div>
+          <div>
+            <div style="font-weight:700;font-size:1.1rem">${p.name}</div>
+            <div class="small-muted">${p.major} • ${p.nim} • Angkatan ${p.year}</div>
+            <div class="mt-2">${p.bio}</div>
+          </div>
+          <div class="ms-auto">
+            <button class="btn btn-sm btn-outline-secondary" id="editProfileBtn2">Edit Profil</button>
+          </div>
+        </div>
+        <hr/>
+        <h6>Aktivitas & Riwayat</h6>
+        <p class="small-muted">Ringkasan aktivitas akademik, beasiswa yang diikuti, serta prestasi.</p>
+        <div class="row">
+          <div class="col-6">
+            <div class="p-3 border rounded">
+              <div style="font-weight:700">Beasiswa</div>
+              <div class="small-muted">3 beasiswa terdaftar</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 border rounded">
+              <div style="font-weight:700">Prestasi</div>
+              <div class="small-muted">2 penghargaan terdaftar</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+      return html;
+    }
+
+    function attachProfilePageListeners(){
+      $("#editProfileBtn2")?.addEventListener("click", ()=> $("#editProfileBtn").click());
+    }
+
+    // ---------- DETAIL VIEW (for news, beasiswa, prestasi) ----------
+    const detailModalElem = $("#detailModal");
+    const detailModal = new bootstrap.Modal(detailModalElem);
+    let currentDetail = null; // {type,id}
+
+    function openDetail(type, id){
+      currentDetail = {type, id};
+      let item;
+      if(type==="news") item = state.news.find(n=>n.id===id);
+      if(type==="beasiswa") item = state.scholarships.find(b=>b.id===id);
+      if(type==="prestasi") item = state.awards.find(a=>a.id===id);
+      if(!item) return alert("Item tidak ditemukan.");
+
+      $("#detailTitle").textContent = type==="news" ? item.title : (type==="beasiswa" ? item.title : item.name + " — " + item.title);
+      let body = "";
+      if(type==="news"){
+        body += `<img src="${item.image}" class="img-fluid rounded mb-3">`;
+        body += item.content;
+      } else if(type==="beasiswa"){
+        body += `<div class="mb-2"><strong>Jenis:</strong> ${item.type}</div>`;
+        body += `<div class="mb-2"><strong>Deskripsi:</strong><p>${item.description}</p></div>`;
+        body += `<div class="mb-2"><strong>Persyaratan:</strong><ul>${item.requirements.map(r=>`<li>${r}</li>`).join("")}</ul></div>`;
+        body += `<div class="mb-2"><strong>Dokumen:</strong><ul>${item.documents.map(d=>`<li>${d}</li>`).join("")}</ul></div>`;
+        body += `<div class="mb-2"><strong>Benefit:</strong><ul>${item.benefits.map(b=>`<li>${b}</li>`).join("")}</ul></div>`;
+        body += `<div class="mb-2"><strong>Timeline:</strong> Open <strong>${item.timeline.open}</strong> — Close <strong>${item.timeline.close}</strong></div>`;
+        body += `<div class="mb-2"><a class="btn btn-sm btn-primary" href="${item.link}" target="_blank">Buka Halaman Pendaftaran</a></div>`;
+      } else if(type==="prestasi"){
+        body += `<img src="${item.photos[0]}" class="img-fluid rounded mb-3">`;
+        body += `<div><strong>${item.name}</strong> • ${item.major} • Semester ${item.semester}</div>`;
+        body += `<div class="mt-2">${item.description}</div>`;
+        body += `<div class="mt-2"><strong>Bukti:</strong><div>${item.evidence.map(s=>`<img src="${s}" style="width:200px;margin-right:8px;border-radius:6px">`).join('')}</div></div>`;
+      }
+
+      $("#detailBody").innerHTML = body;
+
+      // set like button state
+      const likeKey = `${type}_${id}`;
+      const liked = state.likes?.[likeKey];
+      const likeBtn = $("#detailLikeBtn");
+      likeBtn.classList.toggle("liked", !!liked);
+      likeBtn.textContent = (liked ? "Liked" : "Like");
+
+      // comments
+      renderComments(type, id);
+
+      detailModal.show();
+
+      // attach actions
+      $("#detailLikeBtn").onclick = ()=> {
+        toggleLike(id, type);
+        const likedNow = state.likes[`${type}_${id}`];
+        $("#detailLikeBtn").classList.toggle("liked", !!likedNow);
+        $("#detailLikeBtn").textContent = likedNow ? "Liked" : "Like";
+      };
+      $("#detailShareBtn").onclick = ()=> shareItem(type, id);
+      $("#detailDeadlineBtn").onclick = ()=> {
+        // only meaningful for beasiswa (deadline), else ask to add custom
+        if(type==="beasiswa"){
+          const bs = state.scholarships.find(x=>x.id===id);
+          if(!bs) return;
+          const date = bs.timeline.close;
+          addCalendarReminder({
+            id: "rem_"+Date.now(),
+            date,
+            title: `Deadline: ${bs.title}`,
+            summary: `Deadline pendaftaran beasiswa "${bs.title}". Jangan lewatkan.`,
+            sourceId: id
+          });
+          alert("Pengingat ditambahkan ke kalender (lokal). Periksa di fitur Kalender / Pengingat.");
+          detailModal.hide();
+        } else {
+          const date = prompt("Masukkan tanggal pengingat (YYYY-MM-DD):");
+          if(!date) return;
+          const title = prompt("Judul pengingat:", currentDetail?.type + " reminder") || "Pengingat";
+          addCalendarReminder({
+            id: "rem_"+Date.now(),
+            date,
+            title,
+            summary: "Pengingat yang dibuat pengguna.",
+            sourceId: id
+          });
+          alert("Pengingat ditambahkan ke kalender.");
+          detailModal.hide();
+        }
+      };
+
+      // commenting
+      $("#sendCommentBtn").onclick = ()=> {
+        const name = $("#commentName").value.trim() || state.profile.name || "Anon";
+        const text = $("#commentText").value.trim();
+        if(!text) { alert("Masukkan komentar."); return; }
+        const key = `${type}_${id}`;
+        if(!state.comments[key]) state.comments[key]=[];
+        state.comments[key].push({ id: "c"+Date.now(), name, text, date: new Date().toISOString()});
+        localStorage.setItem(LS.comments, JSON.stringify(state.comments));
+        $("#commentText").value = "";
+        renderComments(type,id);
+      };
+    }
+
+    function renderComments(type,id){
+      const key = `${type}_${id}`;
+      const list = state.comments[key] || [];
+      const wrap = $("#commentList");
+      if(!wrap) return;
+      if(list.length===0) wrap.innerHTML = `<div class="small-muted">Belum ada komentar. Jadilah yang pertama!</div>`;
+      else wrap.innerHTML = list.map(c=>`<div class="border rounded p-2 mb-2"><div style="font-weight:700">${c.name} <span class="small-muted" style="font-weight:400">• ${new Date(c.date).toLocaleString()}</span></div><div>${c.text}</div></div>`).join("");
+    }
+
+    // ---------- LIKES ----------
+    function toggleLike(id, type="news"){
+      const key = `${type}_${id}`;
+      state.likes = state.likes || {};
+      if(state.likes[key]){
+        delete state.likes[key];
+        // if content stores like counts, decrement
+        adjustLikeCount(id,type,-1);
+      } else {
+        state.likes[key] = true;
+        adjustLikeCount(id,type,1);
+      }
+      localStorage.setItem(LS.likes, JSON.stringify(state.likes));
+    }
+
+    function adjustLikeCount(id,type,delta){
+      if(type==="news"){
+        const item = state.news.find(n=>n.id===id);
+        if(item) item.likes = Math.max(0, (item.likes || 0) + delta);
+        localStorage.setItem(LS.news, JSON.stringify(state.news));
+        renderBreaking(); // update counts
+        // re-render feature if currently hotnews
+        if($("#featureContainer").innerHTML.includes("Hot News") || $("#featureContainer").innerHTML.includes("Hot News")) {
+          showFeature("hotnews");
+        }
+      }
+    }
+
+    // ---------- SHARE ----------
+    async function shareItem(type,id){
+      let title="", text="", url=location.href;
+      if(type==="news"){
+        const n = state.news.find(x=>x.id===id);
+        title = n.title;
+        text = n.excerpt;
+      } else if(type==="prestasi"){
+        const p = state.awards.find(x=>x.id===id);
+        title = `${p.name} — ${p.title}`;
+        text = p.description;
+      } else if(type==="beasiswa"){
+        const b = state.scholarships.find(x=>x.id===id);
+        title = b.title;
+        text = b.description;
+        url = b.link;
+      }
+      // use Web Share API if available
+      if(navigator.share){
+        try {
+          await navigator.share({ title, text, url });
+        } catch(err){
+          alert("Sharing dibatalkan / tidak berhasil.");
+        }
+      } else {
+        // fallback: copy to clipboard
+        const shareText = `${title}\n${text}\n${url}`;
+        navigator.clipboard?.writeText(shareText).then(()=> alert("Konten disalin ke clipboard. Bagikan ke sosial media Anda."), ()=> alert("Tidak dapat menyalin."))
+      }
+    }
+
+    // ---------- CALENDAR / REMINDERS ----------
+    function addCalendarReminder(event){
+      state.calendar = state.calendar || [];
+      state.calendar.push(event);
+      localStorage.setItem(LS.calendar, JSON.stringify(state.calendar));
+      renderUpcoming();
+    }
+
+    function renderUpcoming(){
+      const up = $("#upcomingList");
+      const now = new Date().toISOString().slice(0,10);
+      const upcoming = state.calendar.filter(ev=> ev.date >= now).sort((a,b)=> a.date.localeCompare(b.date)).slice(0,5);
+      if(upcoming.length===0) {
+        up.innerHTML = `Belum ada pengingat. Pilih "Ingatkan Deadline" pada halaman Beasiswa atau tambahkan acara di kalender.`;
+      } else {
+        up.innerHTML = upcoming.map(ev=>`<div class="mb-2"><strong>${ev.date}</strong> — ${ev.title}</div>`).join("");
+      }
+    }
+
+    // Optionally request Notification permission (user-friendly)
+    function requestNotificationPermission(){
+      if(!("Notification" in window)) return;
+      if(Notification.permission === "default"){
+        Notification.requestPermission().then(res=>{
+          if(res==="granted") console.log("Notifications granted");
+        });
+      }
+    }
+
+    // ---------- EVENTS: OPEN DETAIL FROM CAROUSEL ----------
+    function attachGlobalListeners(){
+      document.body.addEventListener("click", (e)=>{
+        const t = e.target.closest && e.target.closest(".view-news");
+        if(t) openDetail("news", t.dataset.id);
+      });
+
+      // Floating WA
+      const waFab = $("#waFab");
+      waFab.addEventListener("click", (e)=>{
+        e.preventDefault();
+        const waNumber = "628xxxxxxxxxxx"; // put actual number
+        const txt = encodeURIComponent(`Halo, saya mau konsultasi tentang Room Info — (Nama: ${state.profile.name || ''})`);
+        const url = `https://wa.me/${waNumber}?text=${txt}`;
+        window.open(url, "_blank");
+      });
+
+      // footer quick links
+      $$(".list-unstyled a[data-feature]").forEach(a=>{
+        a.addEventListener("click", (ev)=>{
+          ev.preventDefault();
+          showFeature(a.dataset.feature);
+        });
+      });
+    }
+
+    // ---------- EVENT: OPEN DETAIL (alternative triggers) ----------
+    // also attach to initial breaking news controls
+    document.addEventListener("click", (e)=>{
+      const b = e.target.closest(".view-news, .view-beasiswa, .view-prestasi");
+      if(!b) return;
+      const cls = b.className;
+      if(b.classList.contains("view-news")) openDetail("news", b.dataset.id);
+      if(b.classList.contains("view-beasiswa")) openDetail("beasiswa", b.dataset.id);
+      if(b.classList.contains("view-prestasi")) openDetail("prestasi", b.dataset.id);
+    });
+
+    // ---------- INITIAL RENDER ----------
+    function init(){
+      // ensure data persisted
+      localStorage.setItem(LS.news, JSON.stringify(state.news));
+      localStorage.setItem(LS.scholarships, JSON.stringify(state.scholarships));
+      localStorage.setItem(LS.awards, JSON.stringify(state.awards));
+
+      renderProfile();
+      renderBreaking();
+      renderUpcoming();
+      attachGlobalListeners();
+
+      // default show nothing; user can choose features
+      // but render hotnews by default under feature container
+      showFeature("hotnews");
+
+      // request notifications permission in friendly manner (optional)
+      // we call it but it's up to browser & user
+      requestNotificationPermission();
+    }
+
+    init();
+
+    // ---------- Accessibility / small helpers ----------
+    // ensure feather icons rendered after dynamic DOM changes
+    new MutationObserver(()=> feather.replace()).observe(document, {childList:true, subtree:true});
+
+  </script>
+</body>
+</html>
